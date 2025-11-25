@@ -1,0 +1,12 @@
+programme Program
+debutprg
+    ecrire 6 + 2 * 3;
+    ecrire (6 + 2) * 3;
+    ecrire 6 + (2 * 3);
+    ecrire (6 + 2) * (3 + 3);
+    ecrire 2 + 2 * 3 + 2;
+    ecrire (2 + 2) * 3 / 3 + -2;
+    ecrire "(-2+2)*(3/3)+-2/2";
+    ecrire (-2 + 2) * (3 / 3) + -2 / 2;
+    ecrire -2;
+finprg

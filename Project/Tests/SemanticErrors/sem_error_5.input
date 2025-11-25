@@ -1,0 +1,7 @@
+programme Program
+
+debutprg
+    si 42 alors
+        ecrire "vrai";
+    finsi
+finprg

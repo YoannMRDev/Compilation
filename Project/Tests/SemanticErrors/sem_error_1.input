@@ -1,0 +1,6 @@
+programme Program
+entier x;
+debutprg
+    x = 23456789;
+    y = -12;
+finprg

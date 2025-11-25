@@ -1,0 +1,5 @@
+programme Program
+constante entier n = 12;
+debutprg
+    n = 30992;
+finprg

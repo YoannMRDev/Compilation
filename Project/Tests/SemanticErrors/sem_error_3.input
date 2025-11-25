@@ -1,0 +1,6 @@
+programme Program
+entier x;
+booleen z;
+debutprg
+    x = 3 / faux;
+finprg

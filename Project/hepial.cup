@@ -1,0 +1,139 @@
+import java_cup.runtime.*;
+import java.util.Vector;
+import java.io.*;
+import java.util.*;
+
+action code {:
+:}
+
+terminal PRG, STARTPRG, ENDPRG, CONSTANT, SEMICOLON, OPENPARENT;
+terminal CLOSEPARENT, COMMA, EQUAL, DOUBLEPOINTS, OPENBRACK, CLOSEBRACK;
+terminal READ, WRITE, IF, THEN, ELSE, ENDIF, WHILE, DO, ENDWHILE;
+terminal FOR, FROM, TO, ENDFOR, TRUE, FALSE,  PLUS, MINUS, TIMES, DIVIDE;
+terminal EQUALS, DIFF, INF, INFEQUAL, SUP, SUPEQUAL, AND, OR, NOT, UMINUS;
+
+terminal String IDENT, STRINGCONST, TINTEGER, TBOOLEAN;
+terminal int INTEGERCONST;
+
+// Non terminal rules that return a RESULT value
+// TODO: N'oubliez pas de spécifier les types des non terminaux (f.e. le non terminal "op_bin" est de type Binaire)
+non terminal DeclarationProgramme program, header;
+non terminal Bloc declar_lst, body;
+non terminal ArrayList<Instruction> instr_lst, declars, declar, declar_var;
+non terminal declar_const;
+non terminal Expression expr, access, operand;
+non terminal for_instr;
+non terminal while_instr;
+non terminal cond_instr;
+non terminal write_instr;
+non terminal read_instr;
+non terminal Instruction instr;
+non terminal Affectation assign;
+non terminal op_una;
+non terminal Binaire op_bin;
+non terminal Relation relation;
+non terminal l_ident;
+non terminal type;
+
+
+// Precendences
+precedence left AND, OR;
+precedence left EQUALS, DIFF, INF, SUP, INFEQUAL, SUPEQUAL;
+precedence left PLUS, MINUS;
+precedence left TIMES, DIVIDE;
+precedence right UMINUS, NOT;
+
+// TODO: Completez le CUP (SANS TOUCHER AUX RÈGLES DE GRAMMAIRE) afin de construire l'arbre abstrait ainsi que la table des symboles
+// HINT:
+// - Nous n'avons mis les :xyz après les terminaux et non terminaux que sur les exemples de code que nous avons laissé. C'est à dire que vous devrez en rajouter vous même là ou c'est nécessaire
+// - Partout ou des {: :} sont laissez vide du code devrait y être ajouté
+// - Même dans les {: :} completé vous pouvez ajouter / adapter du code à l'interieur
+
+program           ::= header:program declar_lst:declarations STARTPRG body:instructions ENDPRG
+                      {:
+                        program.setInstructions(instructions);
+
+                        RESULT = program;
+                      :};
+
+header            ::= PRG IDENT:id {: RESULT = new DeclarationProgramme(new Idf(id, "", idleft, idright), "", idleft, idright); :};
+
+declar_lst        ::=  declars {: :};
+
+declars           ::= {: :}
+                      | declars declar {: :};
+
+declar            ::= declar_var {: :}
+                      | declar_const {: :};
+
+declar_var        ::= type l_ident SEMICOLON {: :};
+
+l_ident           ::= IDENT {: :}
+                      | l_ident COMMA IDENT {: :};
+
+type              ::= TINTEGER {: :}
+                      | TBOOLEAN {: :};
+
+declar_const      ::= CONSTANT type IDENT EQUAL expr SEMICOLON {: :};
+
+op_bin            ::= expr:a PLUS expr:b    {: RESULT = new Addition(a, b, "", aleft, aright); :}
+                      | expr MINUS expr     {: :}
+                      | expr TIMES expr     {: :}
+                      | expr DIVIDE expr    {: :}
+                      | expr AND expr       {: :}
+                      | expr OR expr        {: :};
+
+relation          ::= expr:a EQUALS expr:b  {: RESULT = new Egal(a, b, "", aleft, aright); :}
+                      | expr DIFF expr      {: :}
+                      | expr INF expr       {: :}
+                      | expr SUP expr       {: :}
+                      | expr INFEQUAL expr  {: :}
+                      | expr SUPEQUAL expr  {: :};
+
+op_una             ::= NOT expr       {: :}
+                      | MINUS expr    {: :}
+                      %prec UMINUS;
+
+operand           ::= access:access       {: RESULT = access; :}
+                      | INTEGERCONST:ib   {: RESULT = new Nombre(ib, "", ibleft, ibright); :}
+                      | TRUE              {: :}
+                      | FALSE             {: :};
+
+access            ::= IDENT:id   {: RESULT = new Idf(id, "", idleft, idright); :};
+
+expr              ::= op_bin:exp                        {: RESULT = exp; :}
+                      | relation:exp                    {: RESULT = exp; :}
+                      | op_una                          {: :}
+                      | operand:operand                 {: RESULT = operand; :}
+                      | OPENPARENT expr CLOSEPARENT     {: :};
+
+body              ::=  instr_lst:instructions {: RESULT = new Bloc(instructions, "", instructionsleft, instructionsright); :};
+
+instr_lst         ::= {: RESULT = new ArrayList(); :}
+                      | instr_lst:instructionList instr:instruction
+                      {:
+                        ArrayList<Instruction> instructions = new ArrayList<Instruction>(instructionList);
+                        instructions.add(instruction);
+                        RESULT = instructions;
+                      :};
+
+instr             ::= assign:inst         {: RESULT = inst; :}
+                      | write_instr  {: :}
+                      | read_instr   {: :}
+                      | cond_instr   {: :}
+                      | while_instr  {: :}
+                      | for_instr    {: :};
+
+assign            ::= access:dest EQUAL:e expr:src SEMICOLON {: RESULT = new Affectation(dest, src, "", eleft, eright); :};
+
+write_instr       ::= WRITE expr SEMICOLON {: :}
+                      | WRITE STRINGCONST SEMICOLON   {: :};
+
+read_instr        ::= READ IDENT SEMICOLON   {: :};
+
+cond_instr        ::= IF expr THEN body ELSE body ENDIF {: :}
+                      | IF expr THEN body ENDIF {: :};
+
+while_instr       ::= WHILE expr DO body ENDWHILE {: :};
+
+for_instr         ::= FOR IDENT FROM expr TO expr DO body ENDFOR {: :};

@@ -1,0 +1,6 @@
+programme Program
+
+debutprg
+    b = 3;
+    c = c + 2;
+finprg

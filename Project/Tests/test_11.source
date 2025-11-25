@@ -1,0 +1,7 @@
+programme Program
+    constant entier n = 12;
+    constant booleen b = vrai;
+debutprg
+    ecrire n;
+    ecrire b;
+finprg
