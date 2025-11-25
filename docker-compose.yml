@@ -1,0 +1,10 @@
+services:
+    tcp_tp:
+        container_name: tcp_tp
+        build:
+            context: ./
+            dockerfile: Dockerfile
+        volumes:
+            - tcp_tp:/logs/
+volumes:
+    tcp_tp:

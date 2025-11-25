@@ -1,0 +1,47 @@
+{
+    "dojoAssignmentVersion": 1,
+    "version": 1,
+    "immutable": [
+        {
+            "description": "Dockerfile of the TP container",
+            "path": "Dockerfile",
+            "isDirectory": false
+        }, {
+            "description": "Dossier contenant les binaires utile au TP",
+            "path": "Project/bin",
+            "isDirectory": true
+        }, {
+            "description": "Dossier contenant les librairies utile au TP",
+            "path": "Project/lib",
+            "isDirectory": true
+        }, {
+            "description": "Makefile du projet",
+            "path": "Project/Makefile",
+            "isDirectory": false
+        }, {
+            "description": "Script de lancement du projet",
+            "path": "Project/run.sh",
+            "isDirectory": false
+        }, {
+            "description": "Fichier permettant l'analyse lexicale (fichier jFlex)",
+            "path": "Project/hepial.flex",
+            "isDirectory": false
+        }, {
+            "description": "Dossier contenant les fichiers de test du projet",
+            "path": "Project/Tests",
+            "isDirectory": true
+        }, {
+            "description": "Images utilisées dans le README",
+            "path": "Images",
+            "isDirectory": true
+        }, {
+            "description": "Dossiers contenant les supports de cours",
+            "path": "SupportsDeCours",
+            "isDirectory": true
+        }
+    ],
+    "result": {
+        "container": "tcp_tp",
+        "volume": "tcp_tp"
+    }
+}
