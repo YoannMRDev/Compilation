@@ -52,10 +52,17 @@ public class SourceCodeGenerator implements ASTVisitor{
     }
 
     public Object visit(Bloc node){
+        Instruction last = null;
         for (Instruction inst: node.getInstructions()){
+            if (last instanceof Ecrire && inst instanceof Affectation) {
+                code += "\n";
+            }
             code += "\n";
-            addTabulation();
+            if (inst instanceof DeclarationVariable == false) {
+                addTabulation();                
+            }
             inst.accept(this);
+            last = inst;
         }
         return null;
     }
@@ -100,7 +107,7 @@ public class SourceCodeGenerator implements ASTVisitor{
 
         code += "programme ";
         node.getIdentifier().accept(this);
-//        node.getDeclaration().accept(this);
+        node.getDeclaration().accept(this);
         code += "\ndebutprg";
         node.getInstructions().accept(this);
         code += "\nfinprg";
@@ -108,17 +115,26 @@ public class SourceCodeGenerator implements ASTVisitor{
         return null;
     }
 
-//    public Object visit(DeclarationVariable node){
-//        Symbole sym = TDS.getInstance().identifier(new Entree(node.getIdentifier().getNom()));
-//
-//        code += sym + " ";
-//        node.getIdentifier().accept(this);
-//        if (!isParameterDeclaration)
-//            code += ";";
-//        return null;
-//    }
-//
-//    public Object visit(Diff node){
+    public Object visit(DeclarationVariable node) {    
+        // On prend le type du premier identifiant (tous ont le même type)
+        Symbole sym = TDS.getInstance().identifier(new Entree(node.getIdentifier(0).getNom()));
+        code += sym + " ";
+    
+        // Parcours des identifiants
+        for (int i = 0; i < node.lstIndentifier.size(); i++) {
+            Idf idf = node.getIdentifier(i);
+            idf.accept(this); // écrit le nom
+    
+            if (i < node.lstIndentifier.size() - 1) {
+                code += ", "; // virgule entre identifiants
+            }
+        }
+    
+        code += ";"; // point-virgule final
+        return null;
+    }
+
+    //    public Object visit(Diff node){
 //        node.getGauche().accept(this);
 //        code += " <> ";
 //        node.getDroite().accept(this);
@@ -185,11 +201,11 @@ public class SourceCodeGenerator implements ASTVisitor{
 //        return null;
 //    }
 //
-//    public Object visit(Moins node){
-//        code += "-";
-//        node.getOperand().accept(this);
-//        return null;
-//    }
+    public Object visit(Moins node){
+        code += "-";
+        node.getOperand().accept(this);
+        return null;
+    }
 
     public Object visit(Nombre node){
         code += Integer.toString(node.getValeur());

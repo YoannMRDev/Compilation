@@ -24,7 +24,7 @@ public class SemanticAnalyzer implements ASTVisitor {
 
     public Object visit(DeclarationProgramme node) { return null; }
 
-//    public Object visit(DeclarationVariable node) { return null; }
+    public Object visit(DeclarationVariable node) { return null; }
 
 //    public Object visit(Diff node) { return null; }
 
@@ -49,7 +49,7 @@ public class SemanticAnalyzer implements ASTVisitor {
 
 //    public Object visit(Lire node) { return null; }
 
-//    public Object visit(Moins node) { return null; }
+    public Object visit(Moins node) { return null; }
 
     public Object visit(Nombre node) { return null; }
 

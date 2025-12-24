@@ -17,7 +17,7 @@ public interface ASTVisitor {
 //    Object visit(Condition node);
 //    Object visit(DeclarationConstant node);
     Object visit(DeclarationProgramme node);
-//    Object visit(DeclarationVariable node);
+    Object visit(DeclarationVariable node);
 //    Object visit(Diff node);
 //    Object visit(Division node);
     Object visit(Ecrire node);
@@ -28,7 +28,7 @@ public interface ASTVisitor {
 //    Object visit(InfEgal node);
 //    Object visit(Inferieur node);
 //    Object visit(Lire node);
-//    Object visit(Moins node);
+    Object visit(Moins node);
     Object visit(Nombre node);
 //    Object visit(Non node);
 //    Object visit(Ou node);

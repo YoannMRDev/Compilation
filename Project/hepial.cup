@@ -29,11 +29,11 @@ non terminal Ecrire write_instr;
 non terminal read_instr;
 non terminal Instruction instr;
 non terminal Affectation assign;
-non terminal op_una;
+non terminal Expression op_una;
 non terminal Binaire op_bin;
 non terminal Relation relation;
-non terminal l_ident;
-non terminal type;
+non terminal ArrayList<Idf> l_ident;
+non terminal String type;
 
 
 // Precendences
@@ -52,27 +52,50 @@ precedence right UMINUS, NOT;
 program           ::= header:program declar_lst:declarations STARTPRG body:instructions ENDPRG
                       {:
                         program.setInstructions(instructions);
-
+                        program.setDeclarations(declarations);
                         RESULT = program;
                       :};
 
 header            ::= PRG IDENT:id {: RESULT = new DeclarationProgramme(new Idf(id, "", idleft, idright), "", idleft, idright); :};
 
-declar_lst        ::=  declars {: :};
+declar_lst        ::=  declars:d {: RESULT = new Bloc(d, "", dleft, dright); :};
 
-declars           ::= {: :}
-                      | declars declar {: :};
+declars           ::= {: ArrayList<Instruction> dec = new ArrayList();
+                        RESULT = dec; :}
+                      | declars:ds declar:decla
+                      {: ArrayList<Instruction> dec = new ArrayList(ds);
+                        for(Instruction d : decla) {
+                            dec.add(d);
+                        }
+                        RESULT = dec;
+                        :};
 
-declar            ::= declar_var {: :}
+declar            ::= declar_var:var {: RESULT = var; :}
                       | declar_const {: :};
 
-declar_var        ::= type l_ident SEMICOLON {: :};
+declar_var        ::= type:t l_ident:lstId SEMICOLON {:
+                                                  TDS tabSym = TDS.getInstance();
+                                                  ArrayList<Instruction> dec = new ArrayList();
+                                                  for(Idf d : lstId) {
+                                                    tabSym.ajouter(new Entree(d.getNom()), new Symbole(t));
+                                                  }
+                                                  dec.add(new DeclarationVariable(lstId, "", lstIdleft, lstIdright));
+                                                  RESULT = dec;
+                                                 :};
 
-l_ident           ::= IDENT {: :}
-                      | l_ident COMMA IDENT {: :};
+l_ident           ::= IDENT:id {: 
+                                ArrayList<Idf> ids = new ArrayList<Idf>();
+                                ids.add(new Idf(id,"",idleft,idright));
+                                RESULT = ids;
+                               :}
+                      | l_ident:lstId COMMA IDENT:id {: 
+                                                      ArrayList<Idf> ids = new ArrayList(lstId);
+                                                      ids.add(new Idf(id,"",idleft,idright));
+                                                      RESULT = ids;
+                                                    :};
 
-type              ::= TINTEGER {: :}
-                      | TBOOLEAN {: :};
+type              ::= TINTEGER {: RESULT = "entier"; :}
+                      | TBOOLEAN {: RESULT = "booleen"; :};
 
 declar_const      ::= CONSTANT type IDENT EQUAL expr SEMICOLON {: :};
 
@@ -90,8 +113,8 @@ relation          ::= expr:a EQUALS expr:b  {: RESULT = new Egal(a, b, "", aleft
                       | expr INFEQUAL expr  {: :}
                       | expr SUPEQUAL expr  {: :};
 
-op_una             ::= NOT expr       {: :}
-                      | MINUS expr    {: :}
+op_una             ::= NOT expr:e       {: :}
+                      | MINUS expr:e    {: RESULT = new Moins(e, "", eleft, eright);:}
                       %prec UMINUS;
 
 operand           ::= access:access       {: RESULT = access; :}
@@ -103,7 +126,7 @@ access            ::= IDENT:id   {: RESULT = new Idf(id, "", idleft, idright); :
 
 expr              ::= op_bin:exp                        {: RESULT = exp; :}
                       | relation:exp                    {: RESULT = exp; :}
-                      | op_una                          {: :}
+                      | op_una:exp                      {: RESULT = exp; :}
                       | operand:operand                 {: RESULT = operand; :}
                       | OPENPARENT expr CLOSEPARENT     {: :};
 
