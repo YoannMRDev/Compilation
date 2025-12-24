@@ -14,7 +14,7 @@ public class SemanticAnalyzer implements ASTVisitor {
 
     public Object visit(Affectation node) { return null; }
 
-    public Object visit(Bloc node) { return null; }
+    public Object visit(Bloc node) { return null;}
 
     public Object visit(Chaine node) { return null; }
 
@@ -30,13 +30,16 @@ public class SemanticAnalyzer implements ASTVisitor {
 
 //    public Object visit(Division node) { return null; }
 
-//    public Object visit(Ecrire node) { return null; }
+    public Object visit(Ecrire node) { 
+        node.getSource().accept(this);
+        return null;
+    }
 
     public Object visit(Egal node) { return null; }
 
 //    public Object visit(Et node) { return null; }
 
-//    public Object visit(Faux node) { return null; }
+    public Object visit(Faux node) { return null; }
 
     public Object visit(Idf node) { return null; }
 
@@ -72,5 +75,5 @@ public class SemanticAnalyzer implements ASTVisitor {
 
 //    public Object visit(Unaire node) { return null; }
 
-//    public Object visit(Vrai node) { return null; }
+    public Object visit(Vrai node) { return null; }
 }

@@ -20,10 +20,10 @@ public interface ASTVisitor {
 //    Object visit(DeclarationVariable node);
 //    Object visit(Diff node);
 //    Object visit(Division node);
-//    Object visit(Ecrire node);
+    Object visit(Ecrire node);
     Object visit(Egal node);
 //    Object visit(Et node);
-//    Object visit(Faux node);
+    Object visit(Faux node);
     Object visit(Idf node);
 //    Object visit(InfEgal node);
 //    Object visit(Inferieur node);
@@ -39,7 +39,7 @@ public interface ASTVisitor {
 //    Object visit(SupEgal node);
 //    Object visit(Superieur node);
 //    Object visit(Tantque node);
-//    Object visit(Vrai node);
+    Object visit(Vrai node);
 }
 
 

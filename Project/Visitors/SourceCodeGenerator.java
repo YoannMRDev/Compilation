@@ -99,7 +99,7 @@ public class SourceCodeGenerator implements ASTVisitor{
         level += 1;
 
         code += "programme ";
-//        node.getIdentifier().accept(this);
+        node.getIdentifier().accept(this);
 //        node.getDeclaration().accept(this);
         code += "\ndebutprg";
         node.getInstructions().accept(this);
@@ -132,12 +132,13 @@ public class SourceCodeGenerator implements ASTVisitor{
 //        return null;
 //    }
 //
-//    public Object visit(Ecrire node){
-//        code += "ecrire ";
-//        node.getSource().accept(this);
-//        code += ";";
-//        return null;
-//    }
+
+    public Object visit(Ecrire node){
+        code += "ecrire ";
+        node.getSource().accept(this);
+        code += ";";
+        return null;
+    }
 
     public Object visit(Egal node){
         node.getGauche().accept(this);
@@ -153,10 +154,10 @@ public class SourceCodeGenerator implements ASTVisitor{
 //        return null;
 //    }
 //
-//    public Object visit(Faux node){
-//        code += "faux";
-//        return null;
-//    }
+    public Object visit(Faux node){
+        code += "faux";
+        return null;
+    }
 
     public Object visit(Idf node){
         code += node.getNom();
@@ -273,10 +274,10 @@ public class SourceCodeGenerator implements ASTVisitor{
 //        return null;
 //    }
 //
-//    public Object visit(Vrai node){
-//        code += "vrai";
-//        return null;
-//    }
+    public Object visit(Vrai node){
+        code += "vrai";
+        return null;
+    }
 
     public String getCode(){
         return code;

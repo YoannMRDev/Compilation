@@ -25,7 +25,7 @@ non terminal Expression expr, access, operand;
 non terminal for_instr;
 non terminal while_instr;
 non terminal cond_instr;
-non terminal write_instr;
+non terminal Ecrire write_instr;
 non terminal read_instr;
 non terminal Instruction instr;
 non terminal Affectation assign;
@@ -96,8 +96,8 @@ op_una             ::= NOT expr       {: :}
 
 operand           ::= access:access       {: RESULT = access; :}
                       | INTEGERCONST:ib   {: RESULT = new Nombre(ib, "", ibleft, ibright); :}
-                      | TRUE              {: :}
-                      | FALSE             {: :};
+                      | TRUE:t              {: RESULT = new Vrai("", tleft, tright); :}
+                      | FALSE:f             {: RESULT = new Faux("", fleft, fright); :};
 
 access            ::= IDENT:id   {: RESULT = new Idf(id, "", idleft, idright); :};
 
@@ -118,7 +118,7 @@ instr_lst         ::= {: RESULT = new ArrayList(); :}
                       :};
 
 instr             ::= assign:inst         {: RESULT = inst; :}
-                      | write_instr  {: :}
+                      | write_instr:w     {: RESULT = w; :}
                       | read_instr   {: :}
                       | cond_instr   {: :}
                       | while_instr  {: :}
@@ -126,8 +126,8 @@ instr             ::= assign:inst         {: RESULT = inst; :}
 
 assign            ::= access:dest EQUAL:e expr:src SEMICOLON {: RESULT = new Affectation(dest, src, "", eleft, eright); :};
 
-write_instr       ::= WRITE expr SEMICOLON {: :}
-                      | WRITE STRINGCONST SEMICOLON   {: :};
+write_instr       ::= WRITE expr:ex SEMICOLON {: RESULT = new Ecrire(ex,  "", exleft, exright); :}
+                      | WRITE STRINGCONST:i SEMICOLON   {: RESULT = new Ecrire( new Chaine(i, "", ileft, iright), "", ileft, iright); :};
 
 read_instr        ::= READ IDENT SEMICOLON   {: :};
 

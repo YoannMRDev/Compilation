@@ -28,13 +28,13 @@ public class ByteCodeGenerator implements ASTVisitor{
 
 //    public Object visit(Division node) { return null; }
 
-//    public Object visit(Ecrire node) { return null; }
+    public Object visit(Ecrire node) { return null; }
 
     public Object visit(Egal node) { return null; }
 
 //    public Object visit(Et node) { return null; }
 
-//    public Object visit(Faux node) { return null; }
+    public Object visit(Faux node) { return null; }
 
     public Object visit(Idf node) { return null; }
 
@@ -70,7 +70,7 @@ public class ByteCodeGenerator implements ASTVisitor{
 
 //    public Object visit(Unaire node) { return null; }
 
-//    public Object visit(Vrai node) { return null; }
+    public Object visit(Vrai node) { return null; }
 
     // TODO: Remplacez le return, celui-ci n'est là que pour ne pas provoquer une erreur de Jasmin quand le bytecode est vide.
     public String getByteCode(){
