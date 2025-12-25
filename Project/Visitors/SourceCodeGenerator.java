@@ -141,13 +141,13 @@ public class SourceCodeGenerator implements ASTVisitor{
 //        return null;
 //    }
 //
-//    public Object visit(Division node){
-//        node.getGauche().accept(this);
-//        code += " / ";
-//        node.getDroite().accept(this);
-//        return null;
-//    }
-//
+    public Object visit(Division node){
+        node.getGauche().accept(this);
+        code += " / ";
+        node.getDroite().accept(this);
+        return null;
+    }
+
 
     public Object visit(Ecrire node){
         code += "ecrire ";
@@ -249,20 +249,20 @@ public class SourceCodeGenerator implements ASTVisitor{
 //        return null;
 //    }
 //
-//    public Object visit(Produit node){
-//        node.getGauche().accept(this);
-//        code += " * ";
-//        node.getDroite().accept(this);
-//        return null;
-//    }
-//
-//    public Object visit(Soustraction node){
-//        node.getGauche().accept(this);
-//        code += " - ";
-//        node.getDroite().accept(this);
-//        return null;
-//    }
-//
+    public Object visit(Produit node){
+        node.getGauche().accept(this);
+        code += " * ";
+        node.getDroite().accept(this);
+        return null;
+    }
+
+    public Object visit(Soustraction node){
+        node.getGauche().accept(this);
+        code += " - ";
+        node.getDroite().accept(this);
+        return null;
+    }
+
 //    public Object visit(SupEgal node){
 //        node.getGauche().accept(this);
 //        code += " >= ";

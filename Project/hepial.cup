@@ -99,10 +99,10 @@ type              ::= TINTEGER {: RESULT = "entier"; :}
 
 declar_const      ::= CONSTANT type IDENT EQUAL expr SEMICOLON {: :};
 
-op_bin            ::= expr:a PLUS expr:b    {: RESULT = new Addition(a, b, "", aleft, aright); :}
-                      | expr MINUS expr     {: :}
-                      | expr TIMES expr     {: :}
-                      | expr DIVIDE expr    {: :}
+op_bin            ::= expr:a PLUS expr:b        {: RESULT = new Addition(a, b, "", aleft, aright); :}
+                      | expr:a MINUS expr:b     {: RESULT = new Soustraction(a, b, "", aleft, aright); :}
+                      | expr:a TIMES expr:b     {: RESULT = new Produit(a, b, "", aleft, aright); :}
+                      | expr:a DIVIDE expr:b    {: RESULT = new Division(a, b, "", aleft, aright); :}
                       | expr AND expr       {: :}
                       | expr OR expr        {: :};
 

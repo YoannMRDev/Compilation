@@ -26,7 +26,7 @@ public class ByteCodeGenerator implements ASTVisitor{
 
 //    public Object visit(Diff node) { return null; }
 
-//    public Object visit(Division node) { return null; }
+    public Object visit(Division node) { return null; }
 
     public Object visit(Ecrire node) { return null; }
 
@@ -56,11 +56,11 @@ public class ByteCodeGenerator implements ASTVisitor{
 
 //    public Object visit(Pour node) { return null; }
 
-//    public Object visit(Produit node) { return null; }
+    public Object visit(Produit node) { return null; }
 
 //    public Object visit(Relation node) { return null; }
 
-//    public Object visit(Soustraction node) { return null; }
+    public Object visit(Soustraction node) { return null; }
 
 //    public Object visit(SupEgal node) { return null; }
 
