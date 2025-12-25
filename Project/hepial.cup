@@ -103,17 +103,17 @@ op_bin            ::= expr:a PLUS expr:b        {: RESULT = new Addition(a, b, "
                       | expr:a MINUS expr:b     {: RESULT = new Soustraction(a, b, "", aleft, aright); :}
                       | expr:a TIMES expr:b     {: RESULT = new Produit(a, b, "", aleft, aright); :}
                       | expr:a DIVIDE expr:b    {: RESULT = new Division(a, b, "", aleft, aright); :}
-                      | expr AND expr       {: :}
-                      | expr OR expr        {: :};
+                      | expr:a AND expr:b       {: RESULT = new Et(a, b, "", aleft, aright); :}
+                      | expr:a OR expr:b        {: RESULT = new Ou(a, b, "", aleft, aright); :};
 
-relation          ::= expr:a EQUALS expr:b  {: RESULT = new Egal(a, b, "", aleft, aright); :}
-                      | expr DIFF expr      {: :}
-                      | expr INF expr       {: :}
-                      | expr SUP expr       {: :}
-                      | expr INFEQUAL expr  {: :}
-                      | expr SUPEQUAL expr  {: :};
+relation          ::= expr:a EQUALS expr:b      {: RESULT = new Egal(a, b, "", aleft, aright); :}
+                      | expr:a DIFF expr:b      {: RESULT = new Diff(a, b, "", aleft, aright); :}
+                      | expr:a INF expr:b       {: RESULT = new Inferieur(a, b, "", aleft, aright); :}
+                      | expr:a SUP expr:b       {: RESULT = new Superieur(a, b, "", aleft, aright); :}
+                      | expr:a INFEQUAL expr:b  {: RESULT = new InfEgal(a, b, "", aleft, aright); :}
+                      | expr:a SUPEQUAL expr:b  {: RESULT = new SupEgal(a, b, "", aleft, aright); :};
 
-op_una             ::= NOT expr:e       {: :}
+op_una             ::= NOT expr:e       {: RESULT = new Non(e, "", eleft, eright); :}
                       | MINUS expr:e    {: RESULT = new Moins(e, "", eleft, eright);:}
                       %prec UMINUS;
 

@@ -26,7 +26,7 @@ public class SemanticAnalyzer implements ASTVisitor {
 
     public Object visit(DeclarationVariable node) { return null; }
 
-//    public Object visit(Diff node) { return null; }
+    public Object visit(Diff node) { return null; }
 
     public Object visit(Division node) { return null; }
 
@@ -37,15 +37,15 @@ public class SemanticAnalyzer implements ASTVisitor {
 
     public Object visit(Egal node) { return null; }
 
-//    public Object visit(Et node) { return null; }
+    public Object visit(Et node) { return null; }
 
     public Object visit(Faux node) { return null; }
 
     public Object visit(Idf node) { return null; }
 
-//    public Object visit(InfEgal node) { return null; }
+    public Object visit(InfEgal node) { return null; }
 
-//    public Object visit(Inferieur node) { return null; }
+    public Object visit(Inferieur node) { return null; }
 
 //    public Object visit(Lire node) { return null; }
 
@@ -53,9 +53,9 @@ public class SemanticAnalyzer implements ASTVisitor {
 
     public Object visit(Nombre node) { return null; }
 
-//    public Object visit(Non node) { return null; }
+    public Object visit(Non node) { return null; }
 
-//    public Object visit(Ou node) { return null; }
+    public Object visit(Ou node) { return null; }
 
     public Object visit(Parentheses node) { return null; }
 
@@ -67,13 +67,13 @@ public class SemanticAnalyzer implements ASTVisitor {
 
     public Object visit(Soustraction node) { return null; }
 
-//    public Object visit(SupEgal node) { return null; }
+    public Object visit(SupEgal node) { return null; }
 
-//    public Object visit(Superieur node) { return null; }
+    public Object visit(Superieur node) { return null; }
 
 //    public Object visit(Tantque node) { return null; }
 
-//    public Object visit(Unaire node) { return null; }
+    public Object visit(Unaire node) { return null; }
 
     public Object visit(Vrai node) { return null; }
 }
