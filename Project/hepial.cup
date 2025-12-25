@@ -124,11 +124,11 @@ operand           ::= access:access       {: RESULT = access; :}
 
 access            ::= IDENT:id   {: RESULT = new Idf(id, "", idleft, idright); :};
 
-expr              ::= op_bin:exp                        {: RESULT = exp; :}
-                      | relation:exp                    {: RESULT = exp; :}
-                      | op_una:exp                      {: RESULT = exp; :}
-                      | operand:operand                 {: RESULT = operand; :}
-                      | OPENPARENT expr CLOSEPARENT     {: :};
+expr              ::= op_bin:exp                            {: RESULT = exp; :}
+                      | relation:exp                        {: RESULT = exp; :}
+                      | op_una:exp                          {: RESULT = exp; :}
+                      | operand:operand                     {: RESULT = operand; :}
+                      | OPENPARENT expr:exp CLOSEPARENT     {: RESULT = new Parentheses(exp, "", expleft, expright); :};
 
 body              ::=  instr_lst:instructions {: RESULT = new Bloc(instructions, "", instructionsleft, instructionsright); :};
 

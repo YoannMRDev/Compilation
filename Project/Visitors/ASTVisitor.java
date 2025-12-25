@@ -32,7 +32,7 @@ public interface ASTVisitor {
     Object visit(Nombre node);
 //    Object visit(Non node);
 //    Object visit(Ou node);
-//    Object visit(Parentheses node);
+    Object visit(Parentheses node);
 //    Object visit(Pour node);
     Object visit(Produit node);
     Object visit(Soustraction node);

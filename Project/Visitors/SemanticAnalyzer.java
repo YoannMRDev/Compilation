@@ -57,7 +57,7 @@ public class SemanticAnalyzer implements ASTVisitor {
 
 //    public Object visit(Ou node) { return null; }
 
-//    public Object visit(Parentheses node) { return null; }
+    public Object visit(Parentheses node) { return null; }
 
 //    public Object visit(Pour node) { return null; }
 
