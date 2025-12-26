@@ -24,7 +24,7 @@ non terminal declar_const;
 non terminal Expression expr, access, operand;
 non terminal for_instr;
 non terminal while_instr;
-non terminal cond_instr;
+non terminal Condition cond_instr;
 non terminal Ecrire write_instr;
 non terminal read_instr;
 non terminal Instruction instr;
@@ -143,7 +143,7 @@ instr_lst         ::= {: RESULT = new ArrayList(); :}
 instr             ::= assign:inst         {: RESULT = inst; :}
                       | write_instr:w     {: RESULT = w; :}
                       | read_instr   {: :}
-                      | cond_instr   {: :}
+                      | cond_instr:c      {: RESULT = c; :}
                       | while_instr  {: :}
                       | for_instr    {: :};
 
@@ -154,8 +154,8 @@ write_instr       ::= WRITE expr:ex SEMICOLON {: RESULT = new Ecrire(ex,  "", ex
 
 read_instr        ::= READ IDENT SEMICOLON   {: :};
 
-cond_instr        ::= IF expr THEN body ELSE body ENDIF {: :}
-                      | IF expr THEN body ENDIF {: :};
+cond_instr        ::= IF expr:exp THEN body:b ELSE body:c ENDIF {: RESULT = new Condition(exp, b, c, "", expleft, expright); :}
+                      | IF expr:exp THEN body:b ENDIF {: RESULT = new Condition(exp, b, null, "", expleft, expright); :};
 
 while_instr       ::= WHILE expr DO body ENDWHILE {: :};
 

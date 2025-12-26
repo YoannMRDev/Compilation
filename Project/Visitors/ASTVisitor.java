@@ -14,7 +14,7 @@ public interface ASTVisitor {
     Object visit(Affectation node);
     Object visit(Bloc node);
     Object visit(Chaine node);
-//    Object visit(Condition node);
+    Object visit(Condition node);
 //    Object visit(DeclarationConstant node);
     Object visit(DeclarationProgramme node);
     Object visit(DeclarationVariable node);

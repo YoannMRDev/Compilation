@@ -16,7 +16,7 @@ public class ByteCodeGenerator implements ASTVisitor{
 
     public Object visit(Chaine node) { return null; }
 
-//    public Object visit(Condition node) { return null; }
+    public Object visit(Condition node) { return null; }
 
 //    public Object visit(DeclarationConstant node) { return null; }
 
