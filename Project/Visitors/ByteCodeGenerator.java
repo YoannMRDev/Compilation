@@ -10,50 +10,57 @@ public class ByteCodeGenerator implements ASTVisitor{
 
     private String bytecode = "";
 
-    private int getIndexInTDS(Idf node){
+    private int getTDSIndex(Idf node){
         List<Entree> keyList = new ArrayList<>(TDS.getInstance().getKeySet());
-        for (int j = 0; j < keyList.size(); j++) {
-            if (keyList.get(j).equals(new Entree(node.getNom()))) {
-                return j;
+        for (int i = 0; i < keyList.size(); i++) {
+            if (keyList.get(i).equals(new Entree(node.getNom()))) {
+                return i;
             }
         }
         return -1;
     }
 
-    public Object visit(Addition node) { return null; }
+    public Object visit(Addition node) { 
+        node.getGauche().accept(this);
+        node.getDroite().accept(this);
+        bytecode += "iadd\n";
+        return null; 
+    }
 
     public Object visit(Affectation node) {
         if (node.getDestination() instanceof Idf) {
             Idf dest = (Idf)node.destination;
-            int index = getIndexInTDS(dest);
+            int index = getTDSIndex(dest);
         
             if (node.getSource() instanceof Nombre) {
                 Nombre n = (Nombre) node.getSource();
                 bytecode += "ldc " + n.getValeur() + "\n";
-                bytecode += "istore " + index + "\n";
             } else if (node.getSource() instanceof Moins) {
                 Moins m = (Moins) node.getSource();
                 if (m.getOperand() instanceof Nombre) {
                     Nombre n = (Nombre) m.getOperand();
                     bytecode += "ldc " + n.getValeur() + "\n";
                     bytecode += "ineg\n";
-                    bytecode += "istore " + index + "\n";
                 }
             } else if (node.getSource() instanceof Vrai) {
                 bytecode += "ldc 1\n";
-                bytecode += "istore " + index + "\n";
             } else if (node.getSource() instanceof Faux) {
                 bytecode += "ldc 0\n";
-                bytecode += "istore " + index + "\n";
             } else if (node.getSource() instanceof Idf) {
-                int srcIndex = getIndexInTDS((Idf)node.getSource());
+                int srcIndex = getTDSIndex((Idf)node.getSource());
                 bytecode += "iload " + srcIndex + "\n";
-                bytecode += "istore " + index + "\n";
-            }       
+            } else if (node.getSource() instanceof Addition
+                       || node.getSource() instanceof Soustraction
+                       || node.getSource() instanceof Produit
+                       || node.getSource() instanceof Division) {
+                node.getSource().accept(this);
+            }
+
+            bytecode += "istore " + index + "\n";
         }
         return null;
     }
-    
+        
     public Object visit(Bloc node) { 
         for (Instruction inst : node.getInstructions()) {
             inst.accept(this);
@@ -71,7 +78,6 @@ public class ByteCodeGenerator implements ASTVisitor{
 
     public Object visit(DeclarationProgramme node) { 
         bytecode += ".class public Program\n";
-        node.getIdentifier().accept(this);
         bytecode += ".super java/lang/Object\n";
         bytecode += ".method public static main([Ljava/lang/String;)V\n";
         bytecode += ".limit stack 20000\n";
@@ -93,7 +99,7 @@ public class ByteCodeGenerator implements ASTVisitor{
             Idf idf = node.lstIndentifier.get(i);
     
             // Récupère l'index dans la TDS
-            int index = getIndexInTDS(idf);
+            int index = getTDSIndex(idf);
     
             Symbole sym = TDS.getInstance().identifier(new Entree(idf.getNom()));
             String type = sym.getType().equals("entier") ? "I" : "Z";
@@ -107,7 +113,12 @@ public class ByteCodeGenerator implements ASTVisitor{
 
     public Object visit(Diff node) { return null; }
 
-    public Object visit(Division node) { return null; }
+    public Object visit(Division node) { 
+        node.getGauche().accept(this);
+        node.getDroite().accept(this);
+        bytecode += "idiv\n";
+        return null; 
+    }
 
     private int nextLabelIndex = 0; // ajoute ça en haut de la classe
 
@@ -117,7 +128,7 @@ public class ByteCodeGenerator implements ASTVisitor{
         if (node.getSource() instanceof Idf) {
             Idf idf = (Idf) node.getSource();
             Symbole sym = TDS.getInstance().identifier(new Entree(idf.getNom()));
-            int index = getIndexInTDS(idf);
+            int index = getTDSIndex(idf);
     
             if (sym.getType().equals("entier")) {
                 bytecode += "iload " + index + "\n";
@@ -150,6 +161,10 @@ public class ByteCodeGenerator implements ASTVisitor{
             Chaine s = (Chaine) node.getSource();
             bytecode += "ldc " + s.getValeur() + "\n";
             bytecode += "invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V\n";
+        } else if (node.getSource() instanceof Expression) {
+            // On visite l'expression : elle laisse son résultat sur la pile
+            node.getSource().accept(this);
+            bytecode += "invokevirtual java/io/PrintStream/println(I)V\n";
         }
     
         return null;
@@ -161,17 +176,32 @@ public class ByteCodeGenerator implements ASTVisitor{
 
     public Object visit(Faux node) { return null; }
 
-    public Object visit(Idf node) { return null; }
-
+    public Object visit(Idf node) {
+        int index = getTDSIndex(node);
+    
+        if (index == -1) {
+            throw new RuntimeException("Variable non déclarée : " + node.getNom());
+        }
+    
+        bytecode += "iload " + index + "\n";
+        return null;
+    }
     public Object visit(InfEgal node) { return null; }
 
     public Object visit(Inferieur node) { return null; }
 
 //    public Object visit(Lire node) { return null; }
 
-    public Object visit(Moins node) { return null; }
+    public Object visit(Moins node) { 
+        node.getOperand().accept(this);
+        bytecode += "ineg\n";
+        return null; 
+    }
 
-    public Object visit(Nombre node) { return null; }
+    public Object visit(Nombre node) { 
+        bytecode += "ldc " + node.getValeur() + "\n";
+        return null; 
+    }
 
     public Object visit(Non node) { return null; }
 
@@ -181,11 +211,21 @@ public class ByteCodeGenerator implements ASTVisitor{
 
 //    public Object visit(Pour node) { return null; }
 
-    public Object visit(Produit node) { return null; }
+    public Object visit(Produit node) { 
+        node.getGauche().accept(this);
+        node.getDroite().accept(this);
+        bytecode += "imul\n";
+        return null; 
+    }
 
 //    public Object visit(Relation node) { return null; }
 
-    public Object visit(Soustraction node) { return null; }
+    public Object visit(Soustraction node) { 
+        node.getGauche().accept(this);
+        node.getDroite().accept(this);
+        bytecode += "isub\n";
+        return null; 
+    }
 
     public Object visit(SupEgal node) { return null; }
 
