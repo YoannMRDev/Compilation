@@ -52,7 +52,8 @@ public class ByteCodeGenerator implements ASTVisitor{
             } else if (node.getSource() instanceof Addition
                        || node.getSource() instanceof Soustraction
                        || node.getSource() instanceof Produit
-                       || node.getSource() instanceof Division) {
+                       || node.getSource() instanceof Division
+                       || node.getSource() instanceof Parentheses) {
                 node.getSource().accept(this);
             }
 
@@ -207,7 +208,10 @@ public class ByteCodeGenerator implements ASTVisitor{
 
     public Object visit(Ou node) { return null; }
 
-    public Object visit(Parentheses node) { return null; }
+    public Object visit(Parentheses node) { 
+        node.getExpression().accept(this);    
+        return null; 
+    }
 
 //    public Object visit(Pour node) { return null; }
 
