@@ -9,6 +9,7 @@ import java.util.*;
 public class ByteCodeGenerator implements ASTVisitor{
 
     private String bytecode = "";
+    private int nextLabelIndex = 0;
 
     private int getTDSIndex(Idf node){
         List<Entree> keyList = new ArrayList<>(TDS.getInstance().getKeySet());
@@ -20,6 +21,114 @@ public class ByteCodeGenerator implements ASTVisitor{
         return -1;
     }
 
+    private void gestionEtOu(Binaire node) {
+        // Générer le code pour l'opérande gauche
+        bytecode += generateOperand(node.getGauche());
+    
+        // Générer le code pour l'opérande droite
+        bytecode += generateOperand(node.getDroite());
+
+        if (node instanceof Et) {
+            bytecode += "iand\n";            
+        } else if (node instanceof Ou) {
+            bytecode += "ior\n"; 
+        }
+        String labelTrue = "label_" + nextLabelIndex;
+        String labelEnd = "label_" + (nextLabelIndex+1);
+        nextLabelIndex += 2;
+    
+        bytecode += "ifeq " + labelTrue + "\n";
+        bytecode += "ldc \"vrai\"\n";
+        bytecode += "goto " + labelEnd + "\n";
+        bytecode += labelTrue + ":\n";
+        bytecode += "ldc \"faux\"\n";
+        bytecode += labelEnd + ":\n";
+
+    }
+
+    private void gestionComparaison(Binaire node) {
+        // Générer le code pour l'opérande gauche
+        bytecode += generateOperand(node.getGauche());
+    
+        // Générer le code pour l'opérande droite
+        bytecode += generateOperand(node.getDroite());
+    
+        // Labels pour la comparaison
+        String labelEq = "label_" + nextLabelIndex;
+        String labelEnd = "label_" + (nextLabelIndex + 1);
+        nextLabelIndex += 2;
+    
+        String compare = "";
+        if (node instanceof Egal) compare = "if_icmpeq";
+        else if (node instanceof Diff) compare = "if_icmpne";
+        else if (node instanceof SupEgal) compare = "if_icmpge";
+        else if (node instanceof Superieur) compare = "if_icmpgt";
+        else if (node instanceof Inferieur) compare = "if_icmplt";
+        else if (node instanceof InfEgal) compare = "if_icmple";
+    
+        bytecode += compare + " " + labelEq + "\n";
+        bytecode += "iconst_0\n";
+        bytecode += "goto " + labelEnd + "\n";
+        bytecode += labelEq + ":\n";
+        bytecode += "iconst_1\n";
+        bytecode += labelEnd + ":\n";
+    
+        // Labels pour l'affichage "vrai"/"faux"
+        String labelTrue = "label_" + nextLabelIndex;
+        String labelFinish = "label_" + (nextLabelIndex + 1);
+        nextLabelIndex += 2;
+    
+        bytecode += "ifeq " + labelTrue + "\n";
+        bytecode += "ldc \"vrai\"\n";
+        bytecode += "goto " + labelFinish + "\n";
+        bytecode += labelTrue + ":\n";
+        bytecode += "ldc \"faux\"\n";
+        bytecode += labelFinish + ":\n";
+    }
+    
+/*
+
+ifeq label_182
+iconst_0
+goto label_183
+label_182:
+iconst_1
+label_183:
+
+*/
+
+    private String generateOperand(Expression node) {
+        String code = "";
+        if (node instanceof Vrai) code += "ldc 1\n";
+        else if (node instanceof Faux) code += "ldc 0\n";
+        else if (node instanceof Idf) {
+            int index = getTDSIndex((Idf) node);
+            code += "iload " + index + "\n";
+        }
+        else if (node instanceof Nombre) {
+            Nombre n = (Nombre) node;
+            code += "ldc " + n.getValeur() + "\n";
+        }
+        else if (node instanceof Moins) {
+            Moins m = (Moins) node;
+            code += generateOperand(m.getOperand()); // récursif pour l'opérande du moins
+            code += "ineg\n";
+        } else if (node instanceof Non) {
+            Non n = (Non) node;
+            code += generateOperand(n.getOperand()); // récursif pour l'opérande du non
+            String labelTrue = "label_" + nextLabelIndex;
+            String labelFinish = "label_" + (nextLabelIndex + 1);
+            nextLabelIndex += 2;
+            code += "ifeq " + labelTrue + "\n";
+            code += "iconst_0\n";
+            code += "goto " + labelFinish + "\n";
+            code += labelTrue + ":\n";
+            code += "iconst_1\n";
+            code += labelFinish + ":\n";
+        }
+        return code;
+    }
+    
     public Object visit(Addition node) { 
         node.getGauche().accept(this);
         node.getDroite().accept(this);
@@ -112,8 +221,11 @@ public class ByteCodeGenerator implements ASTVisitor{
         return null;
     }
 
-    public Object visit(Diff node) { return null; }
-
+    public Object visit(Diff node) {
+        gestionComparaison(node);
+        return null;
+    }
+    
     public Object visit(Division node) { 
         node.getGauche().accept(this);
         node.getDroite().accept(this);
@@ -121,7 +233,6 @@ public class ByteCodeGenerator implements ASTVisitor{
         return null; 
     }
 
-    private int nextLabelIndex = 0; // ajoute ça en haut de la classe
 
     public Object visit(Ecrire node) {
         bytecode += "getstatic java/lang/System/out Ljava/io/PrintStream;\n";
@@ -162,18 +273,31 @@ public class ByteCodeGenerator implements ASTVisitor{
             Chaine s = (Chaine) node.getSource();
             bytecode += "ldc " + s.getValeur() + "\n";
             bytecode += "invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V\n";
-        } else if (node.getSource() instanceof Expression) {
-            // On visite l'expression : elle laisse son résultat sur la pile
+        } else if (node.getSource() instanceof Addition
+                || node.getSource() instanceof Soustraction
+                || node.getSource() instanceof Produit
+                || node.getSource() instanceof Division
+                || node.getSource() instanceof Parentheses
+                || node.getSource() instanceof Moins) {
             node.getSource().accept(this);
             bytecode += "invokevirtual java/io/PrintStream/println(I)V\n";
+        } else {
+            node.getSource().accept(this);
+            bytecode += "invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V\n";
         }
     
         return null;
     }
-        
-    public Object visit(Egal node) { return null; }
 
-    public Object visit(Et node) { return null; }
+    public Object visit(Egal node) {
+        gestionComparaison(node);
+        return null;
+    }
+    
+    public Object visit(Et node) {
+        gestionEtOu(node);
+        return null;
+    }
 
     public Object visit(Faux node) { return null; }
 
@@ -187,9 +311,16 @@ public class ByteCodeGenerator implements ASTVisitor{
         bytecode += "iload " + index + "\n";
         return null;
     }
-    public Object visit(InfEgal node) { return null; }
 
-    public Object visit(Inferieur node) { return null; }
+    public Object visit(InfEgal node) {
+        gestionComparaison(node);
+        return null;
+    }
+
+    public Object visit(Inferieur node) {
+        gestionComparaison(node);
+        return null;
+    }
 
 //    public Object visit(Lire node) { return null; }
 
@@ -204,9 +335,38 @@ public class ByteCodeGenerator implements ASTVisitor{
         return null; 
     }
 
-    public Object visit(Non node) { return null; }
+    public Object visit(Non node) {
+        bytecode += generateOperand(node.getOperand());
+        String labelEq = "label_" + nextLabelIndex;
+        String labelEnd = "label_" + (nextLabelIndex + 1);
+        nextLabelIndex += 2;
 
-    public Object visit(Ou node) { return null; }
+        bytecode += "ifeq " + labelEq + "\n";
+        bytecode += "iconst_0\n";
+        bytecode += "goto " + labelEnd + "\n";
+        bytecode += labelEq + ":\n";
+        bytecode += "iconst_1\n";
+        bytecode += labelEnd + ":\n";
+    
+        // Labels pour l'affichage "vrai"/"faux"
+        String labelTrue = "label_" + nextLabelIndex;
+        String labelFinish = "label_" + (nextLabelIndex + 1);
+        nextLabelIndex += 2;
+    
+        bytecode += "ifeq " + labelTrue + "\n";
+        bytecode += "ldc \"vrai\"\n";
+        bytecode += "goto " + labelFinish + "\n";
+        bytecode += labelTrue + ":\n";
+        bytecode += "ldc \"faux\"\n";
+        bytecode += labelFinish + ":\n";
+
+        return null;
+    }
+
+    public Object visit(Ou node) { 
+        gestionEtOu(node);
+        return null;
+    }
 
     public Object visit(Parentheses node) { 
         node.getExpression().accept(this);    
@@ -231,10 +391,16 @@ public class ByteCodeGenerator implements ASTVisitor{
         return null; 
     }
 
-    public Object visit(SupEgal node) { return null; }
+    public Object visit(SupEgal node) {
+        gestionComparaison(node);
+        return null;
+    }
 
-    public Object visit(Superieur node) { return null; }
-
+    public Object visit(Superieur node) {
+        gestionComparaison(node);
+        return null;
+    }
+    
 //    public Object visit(Tantque node) { return null; }
 
     public Object visit(Unaire node) { return null; }
