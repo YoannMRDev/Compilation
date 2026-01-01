@@ -86,17 +86,6 @@ public class ByteCodeGenerator implements ASTVisitor{
         bytecode += labelFinish + ":\n";
     }
     
-/*
-
-ifeq label_182
-iconst_0
-goto label_183
-label_182:
-iconst_1
-label_183:
-
-*/
-
     private String generateOperand(Expression node) {
         String code = "";
         if (node instanceof Vrai) code += "ldc 1\n";
@@ -182,7 +171,9 @@ label_183:
         return null; 
     }
 
-    public Object visit(Condition node) { return null; }
+    public Object visit(Condition node) { 
+        return null; 
+    }
 
 //    public Object visit(DeclarationConstant node) { return null; }
 
