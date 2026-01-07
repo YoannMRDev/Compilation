@@ -46,7 +46,7 @@ public class ByteCodeGenerator implements ASTVisitor{
 
     }
 
-    private void gestionComparaison(Binaire node) {
+    private void gestionComparaison(Binaire node, boolean display) {
         // Générer le code pour l'opérande gauche
         bytecode += generateOperand(node.getGauche());
     
@@ -78,12 +78,14 @@ public class ByteCodeGenerator implements ASTVisitor{
         String labelFinish = "label_" + (nextLabelIndex + 1);
         nextLabelIndex += 2;
     
-        bytecode += "ifeq " + labelTrue + "\n";
-        bytecode += "ldc \"vrai\"\n";
-        bytecode += "goto " + labelFinish + "\n";
-        bytecode += labelTrue + ":\n";
-        bytecode += "ldc \"faux\"\n";
-        bytecode += labelFinish + ":\n";
+        if (display) {
+            bytecode += "ifeq " + labelTrue + "\n";
+            bytecode += "ldc \"vrai\"\n";
+            bytecode += "goto " + labelFinish + "\n";
+            bytecode += labelTrue + ":\n";
+            bytecode += "ldc \"faux\"\n";
+            bytecode += labelFinish + ":\n";    
+        }
     }
     
     private String generateOperand(Expression node) {
@@ -159,7 +161,7 @@ public class ByteCodeGenerator implements ASTVisitor{
         }
         return null;
     }
-        
+    
     public Object visit(Bloc node) { 
         for (Instruction inst : node.getInstructions()) {
             inst.accept(this);
@@ -171,9 +173,34 @@ public class ByteCodeGenerator implements ASTVisitor{
         return null; 
     }
 
-    public Object visit(Condition node) { 
-        return null; 
+    public Object visit(Condition node) {
+        Expression cond = node.getCondition();
+        if (cond instanceof Egal || cond instanceof Diff ||
+            cond instanceof SupEgal || cond instanceof Superieur ||
+            cond instanceof Inferieur || cond instanceof InfEgal) {
+            gestionComparaison((Binaire)cond, false);
+        } 
+        else {
+            bytecode += generateOperand(cond);
+        }
+    
+        String labelTrue = "label_" + nextLabelIndex;
+        String labelFinish = "label_" + (nextLabelIndex+1);
+        nextLabelIndex += 2;
+    
+        bytecode += "ifeq " + labelTrue + "\n";
+        node.getThenInstruction().accept(this);
+        bytecode += "goto " + labelFinish + "\n";
+        bytecode += labelTrue + ":\n";
+    
+        if (node.hasElse())
+            node.getElseInstruction().accept(this);
+    
+        bytecode += labelFinish + ":\n";
+    
+        return null;
     }
+    
 
 //    public Object visit(DeclarationConstant node) { return null; }
 
@@ -213,7 +240,7 @@ public class ByteCodeGenerator implements ASTVisitor{
     }
 
     public Object visit(Diff node) {
-        gestionComparaison(node);
+        gestionComparaison(node, true);
         return null;
     }
     
@@ -281,7 +308,7 @@ public class ByteCodeGenerator implements ASTVisitor{
     }
 
     public Object visit(Egal node) {
-        gestionComparaison(node);
+        gestionComparaison(node, true);
         return null;
     }
     
@@ -304,12 +331,12 @@ public class ByteCodeGenerator implements ASTVisitor{
     }
 
     public Object visit(InfEgal node) {
-        gestionComparaison(node);
+        gestionComparaison(node, true);
         return null;
     }
 
     public Object visit(Inferieur node) {
-        gestionComparaison(node);
+        gestionComparaison(node, true);
         return null;
     }
 
@@ -383,12 +410,12 @@ public class ByteCodeGenerator implements ASTVisitor{
     }
 
     public Object visit(SupEgal node) {
-        gestionComparaison(node);
+        gestionComparaison(node, true);
         return null;
     }
 
     public Object visit(Superieur node) {
-        gestionComparaison(node);
+        gestionComparaison(node, true);
         return null;
     }
     
