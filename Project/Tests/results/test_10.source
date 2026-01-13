@@ -1,7 +1,8 @@
-Parse error: java.lang.NullPointerException: Cannot invoke "Instruction.accept(ASTVisitor)" because "<local3>" is null
-java.lang.NullPointerException: Cannot invoke "Instruction.accept(ASTVisitor)" because "<local3>" is null
-	at SourceCodeGenerator.visit(SourceCodeGenerator.java:58)
-	at Bloc.accept(Bloc.java:59)
-	at SourceCodeGenerator.visit(SourceCodeGenerator.java:105)
-	at DeclarationProgramme.accept(DeclarationProgramme.java:69)
-	at Hepial.main(Hepial.java:43)
+programme Program
+booleen x;
+debutprg
+    ecrire "Enter a boolen:";
+    lire x;
+    ecrire "Result of not operator:";
+    ecrire non x;
+finprg

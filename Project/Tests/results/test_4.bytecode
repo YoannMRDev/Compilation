@@ -3,5 +3,79 @@
 .method public static main([Ljava/lang/String;)V
 .limit stack 20000
 .limit locals 1
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc 6
+ldc 2
+ldc 3
+imul
+iadd
+invokevirtual java/io/PrintStream/println(I)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc 6
+ldc 2
+iadd
+ldc 3
+imul
+invokevirtual java/io/PrintStream/println(I)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc 6
+ldc 2
+ldc 3
+imul
+iadd
+invokevirtual java/io/PrintStream/println(I)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc 6
+ldc 2
+iadd
+ldc 3
+ldc 3
+iadd
+imul
+invokevirtual java/io/PrintStream/println(I)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc 2
+ldc 2
+ldc 3
+imul
+iadd
+ldc 2
+iadd
+invokevirtual java/io/PrintStream/println(I)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc 2
+ldc 2
+iadd
+ldc 3
+imul
+ldc 3
+idiv
+ldc 2
+ineg
+iadd
+invokevirtual java/io/PrintStream/println(I)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc "(-2+2)*(3/3)+-2/2"
+invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc 2
+ineg
+ldc 2
+iadd
+ldc 3
+ldc 3
+idiv
+imul
+ldc 2
+ineg
+ldc 2
+idiv
+iadd
+invokevirtual java/io/PrintStream/println(I)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc 2
+ineg
+invokevirtual java/io/PrintStream/println(I)V
+exit_label:
 return
 .end method

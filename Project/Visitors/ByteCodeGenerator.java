@@ -73,12 +73,11 @@ public class ByteCodeGenerator implements ASTVisitor{
         bytecode += "iconst_1\n";
         bytecode += labelEnd + ":\n";
     
-        // Labels pour l'affichage "vrai"/"faux"
-        String labelTrue = "label_" + nextLabelIndex;
-        String labelFinish = "label_" + (nextLabelIndex + 1);
-        nextLabelIndex += 2;
-    
+        // Labels pour l'affichage "vrai"/"faux" 
         if (display) {
+            String labelTrue = "label_" + nextLabelIndex;
+            String labelFinish = "label_" + (nextLabelIndex + 1);
+            nextLabelIndex += 2;
             bytecode += "ifeq " + labelTrue + "\n";
             bytecode += "ldc \"vrai\"\n";
             bytecode += "goto " + labelFinish + "\n";
@@ -202,7 +201,19 @@ public class ByteCodeGenerator implements ASTVisitor{
     }
     
 
-//    public Object visit(DeclarationConstant node) { return null; }
+    public Object visit(DeclarationConstant node) {
+        Idf id = node.getIdentifier();
+        int TDSIndex = getTDSIndex(id);
+        bytecode += ".var " + TDSIndex + " is " + id.getNom();
+        if (node.getType() == "entier") {
+            bytecode += " I\n";
+        } else {
+            bytecode += " Z\n";
+        }
+        bytecode += generateOperand(node.getConstantExpression());
+        bytecode += "istore " + TDSIndex + "\n";
+        return null;
+    }
 
     public Object visit(DeclarationProgramme node) { 
         bytecode += ".class public Program\n";
@@ -340,7 +351,15 @@ public class ByteCodeGenerator implements ASTVisitor{
         return null;
     }
 
-//    public Object visit(Lire node) { return null; }
+    public Object visit(Lire node) {
+        bytecode += "new java/util/Scanner\n";
+        bytecode += "dup\n";
+        bytecode += "getstatic java/lang/System/in Ljava/io/InputStream;\n";
+        bytecode += "invokespecial java/util/Scanner/<init>(Ljava/io/InputStream;)V\n";
+        bytecode += "invokevirtual java/util/Scanner/nextInt()I\n";
+        bytecode += "istore " + getTDSIndex(node.getDestination()) + "\n";
+        return null;
+    }
 
     public Object visit(Moins node) { 
         node.getOperand().accept(this);
@@ -391,7 +410,33 @@ public class ByteCodeGenerator implements ASTVisitor{
         return null; 
     }
 
-//    public Object visit(Pour node) { return null; }
+    public Object visit(Pour node) {
+        node.getInit().accept(this);
+        String labelTest = "label_" + nextLabelIndex;
+        String labelFinish = "label_" + (nextLabelIndex+1);
+        nextLabelIndex += 2;
+
+        bytecode += labelTest + ":\n";
+
+        bytecode += generateOperand(node.getTo());
+        bytecode += generateOperand(node.getIteratorName());
+    
+        bytecode += "if_icmplt " + labelFinish +"\n";
+
+        node.getInstruction().accept(this);
+
+
+        bytecode += generateOperand(node.getIteratorName());
+        bytecode += "ldc 1\n";
+        bytecode += "iadd\n";
+        bytecode += "istore " + getTDSIndex(node.getIteratorName()) + "\n";
+
+
+        bytecode += "goto " + labelTest + "\n";
+        bytecode += labelFinish + ":\n";
+        
+        return null;
+    }
 
     public Object visit(Produit node) { 
         node.getGauche().accept(this);
@@ -419,7 +464,31 @@ public class ByteCodeGenerator implements ASTVisitor{
         return null;
     }
     
-//    public Object visit(Tantque node) { return null; }
+    public Object visit(Tantque node) {
+        String labelTest = "label_" + nextLabelIndex;
+        String labelFinish = "label_" + (nextLabelIndex+1);
+        nextLabelIndex += 2;
+
+        Expression cond = node.getCondition();
+
+        bytecode += labelTest + ":\n";
+        if (cond instanceof Egal || cond instanceof Diff ||
+            cond instanceof SupEgal || cond instanceof Superieur ||
+            cond instanceof Inferieur || cond instanceof InfEgal) {
+            gestionComparaison((Binaire)cond, false);
+        } 
+        else {
+            bytecode += generateOperand(cond);
+        }
+
+    
+        bytecode += "ifeq " + labelFinish + "\n";
+        node.getInstruction().accept(this);
+        bytecode += "goto " + labelTest + "\n";
+        bytecode += labelFinish + ":\n";
+
+        return null;
+    }
 
     public Object visit(Unaire node) { return null; }
 

@@ -91,16 +91,16 @@ public class SourceCodeGenerator implements ASTVisitor{
         return null;
     }
 
-//    public Object visit(DeclarationConstant node){
-//        Symbole sym = TDS.getInstance().identifier(new Entree(node.getIdentifier().getNom()));
-//
-//        code += sym + " ";
-//        node.getIdentifier().accept(this);
-//        code += " = ";
-//        node.getConstantExpression().accept(this);
-//        code += ";";
-//        return null;
-//    }
+    public Object visit(DeclarationConstant node){
+        Symbole sym = TDS.getInstance().identifier(new Entree(node.getIdentifier().getNom()));
+
+        code += sym + " ";
+        node.getIdentifier().accept(this);
+        code += " = ";
+        node.getConstantExpression().accept(this);
+        code += ";";
+        return null;
+    }
 
     public Object visit(DeclarationProgramme node){
         level += 1;
@@ -194,13 +194,13 @@ public class SourceCodeGenerator implements ASTVisitor{
         return null;
     }
 
-//    public Object visit(Lire node){
-//        code += "lire ";
-//        node.getDestination().accept(this);
-//        code += ";";
-//        return null;
-//    }
-//
+    public Object visit(Lire node){
+        code += "lire ";
+        node.getDestination().accept(this);
+        code += ";";
+        return null;
+    }
+
     public Object visit(Moins node){
         code += "-";
         node.getOperand().accept(this);
@@ -231,24 +231,24 @@ public class SourceCodeGenerator implements ASTVisitor{
         code += ")";
         return null;
     }
-//
-//    public Object visit(Pour node){
-//        code += "pour ";
-//        node.getIteratorName().accept(this);
-//        code += " allantde ";
-//        node.getFrom().accept(this);
-//        code += " a ";
-//        node.getTo().accept(this);
-//        code+= " faire";
-//        level += 1;
-//        node.getInstruction().accept(this);
-//        level -= 1;
-//        code += "\n";
-//        addTabulation();
-//        code += "finpour";
-//        return null;
-//    }
-//
+
+   public Object visit(Pour node){
+        code += "pour ";
+        node.getIteratorName().accept(this);
+        code += " allantde ";
+        node.getFrom().accept(this);
+        code += " a ";
+        node.getTo().accept(this);
+        code+= " faire";
+        level += 1;
+        node.getInstruction().accept(this);
+        level -= 1;
+        code += "\n";
+        addTabulation();
+        code += "finpour";
+        return null;
+   }
+
     public Object visit(Produit node){
         node.getGauche().accept(this);
         code += " * ";
@@ -277,19 +277,19 @@ public class SourceCodeGenerator implements ASTVisitor{
         return null;
     }
 
-//    public Object visit(Tantque node){
-//        code += "tantque ";
-//        node.getCondition().accept(this);
-//        code += " faire";
-//        level += 1;
-//        node.getInstruction().accept(this);
-//        level -= 1;
-//        code += "\n";
-//        addTabulation();
-//        code += "fintantque";
-//        return null;
-//    }
-//
+   public Object visit(Tantque node){
+       code += "tantque ";
+       node.getCondition().accept(this);
+       code += " faire";
+       level += 1;
+       node.getInstruction().accept(this);
+       level -= 1;
+       code += "\n";
+       addTabulation();
+       code += "fintantque";
+       return null;
+   }
+
     public Object visit(Vrai node){
         code += "vrai";
         return null;

@@ -1,9 +1,15 @@
-Parse error: java.lang.NullPointerException: Cannot invoke "Expression.accept(ASTVisitor)" because the return value of "Affectation.getSource()" is null
-java.lang.NullPointerException: Cannot invoke "Expression.accept(ASTVisitor)" because the return value of "Affectation.getSource()" is null
-	at SourceCodeGenerator.visit(SourceCodeGenerator.java:49)
-	at Affectation.accept(Affectation.java:54)
-	at SourceCodeGenerator.visit(SourceCodeGenerator.java:58)
-	at Bloc.accept(Bloc.java:59)
-	at SourceCodeGenerator.visit(SourceCodeGenerator.java:105)
-	at DeclarationProgramme.accept(DeclarationProgramme.java:69)
-	at Hepial.main(Hepial.java:43)
+programme Program
+entier x, y;
+booleen z;
+debutprg
+    x = 23456789;
+    y = -12;
+    ecrire x;
+    ecrire y;
+
+    z = vrai;
+    ecrire z;
+
+    z = faux;
+    ecrire z;
+finprg

@@ -129,7 +129,7 @@ public class SemanticAnalyzer implements ASTVisitor {
 
     public Object visit(Condition node) { return null; }
 
-//    public Object visit(DeclarationConstant node) { return null; }
+    public Object visit(DeclarationConstant node) { return null; }
 
     public Object visit(DeclarationProgramme node) { 
         node.getDeclaration().accept(this);
@@ -189,7 +189,7 @@ public class SemanticAnalyzer implements ASTVisitor {
         return null; 
     }
 
-//    public Object visit(Lire node) { return null; }
+    public Object visit(Lire node) { return null; }
 
     public Object visit(Moins node) {
         node.getOperand().accept(this);
@@ -218,7 +218,7 @@ public class SemanticAnalyzer implements ASTVisitor {
         return null;
     }
 
-//    public Object visit(Pour node) { return null; }
+   public Object visit(Pour node) { return null; }
 
     public Object visit(Produit node) {
         checkArithmetic(node);
@@ -242,7 +242,7 @@ public class SemanticAnalyzer implements ASTVisitor {
         return null;
     }
 
-//    public Object visit(Tantque node) { return null; }
+    public Object visit(Tantque node) { return null; }
 
     public Object visit(Unaire node) { return null; }
 

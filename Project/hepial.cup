@@ -20,13 +20,13 @@ terminal int INTEGERCONST;
 non terminal DeclarationProgramme program, header;
 non terminal Bloc declar_lst, body;
 non terminal ArrayList<Instruction> instr_lst, declars, declar, declar_var;
-non terminal declar_const;
+non terminal DeclarationConstant declar_const;
 non terminal Expression expr, access, operand;
-non terminal for_instr;
-non terminal while_instr;
+non terminal Pour for_instr;
+non terminal Tantque while_instr;
 non terminal Condition cond_instr;
 non terminal Ecrire write_instr;
-non terminal read_instr;
+non terminal Lire read_instr;
 non terminal Instruction instr;
 non terminal Affectation assign;
 non terminal Expression op_una;
@@ -71,7 +71,9 @@ declars           ::= {: ArrayList<Instruction> dec = new ArrayList();
                         :};
 
 declar            ::= declar_var:var {: RESULT = var; :}
-                      | declar_const {: :};
+                      | declar_const:c {: ArrayList<Instruction> cte = new ArrayList();
+                                          cte.add(c);
+                                          RESULT = cte; :};
 
 declar_var        ::= type:t l_ident:lstId SEMICOLON {:
                                                   TDS tabSym = TDS.getInstance();
@@ -97,7 +99,10 @@ l_ident           ::= IDENT:id {:
 type              ::= TINTEGER {: RESULT = "entier"; :}
                       | TBOOLEAN {: RESULT = "booleen"; :};
 
-declar_const      ::= CONSTANT type IDENT EQUAL expr SEMICOLON {: :};
+declar_const      ::= CONSTANT type:t IDENT:name EQUAL expr:exp SEMICOLON {:  TDS tabSym = TDS.getInstance();
+                                                                              Idf id = new Idf(name, "", nameleft, nameright);
+                                                                              tabSym.ajouter(new Entree(name), new Symbole(t));
+                                                                              RESULT = new DeclarationConstant(t, id, exp, "", tleft, tright); :};
 
 op_bin            ::= expr:a PLUS expr:b        {: RESULT = new Addition(a, b, "", aleft, aright); :}
                       | expr:a MINUS expr:b     {: RESULT = new Soustraction(a, b, "", aleft, aright); :}
@@ -142,21 +147,21 @@ instr_lst         ::= {: RESULT = new ArrayList(); :}
 
 instr             ::= assign:inst         {: RESULT = inst; :}
                       | write_instr:w     {: RESULT = w; :}
-                      | read_instr   {: :}
+                      | read_instr:r      {: RESULT = r; :}
                       | cond_instr:c      {: RESULT = c; :}
-                      | while_instr  {: :}
-                      | for_instr    {: :};
+                      | while_instr:w     {: RESULT = w; :}
+                      | for_instr:f       {: RESULT = f; :};
 
 assign            ::= access:dest EQUAL:e expr:src SEMICOLON {: RESULT = new Affectation(dest, src, "", eleft, eright); :};
 
 write_instr       ::= WRITE expr:ex SEMICOLON {: RESULT = new Ecrire(ex,  "", exleft, exright); :}
                       | WRITE STRINGCONST:i SEMICOLON   {: RESULT = new Ecrire( new Chaine(i, "", ileft, iright), "", ileft, iright); :};
 
-read_instr        ::= READ IDENT SEMICOLON   {: :};
+read_instr        ::= READ IDENT:id SEMICOLON   {: RESULT = new Lire(new Idf(id, "", idleft, idright), "", idleft, idright); :};
 
 cond_instr        ::= IF expr:exp THEN body:b ELSE body:c ENDIF {: RESULT = new Condition(exp, b, c, "", expleft, expright); :}
                       | IF expr:exp THEN body:b ENDIF {: RESULT = new Condition(exp, b, null, "", expleft, expright); :};
 
-while_instr       ::= WHILE expr DO body ENDWHILE {: :};
+while_instr       ::= WHILE expr:exp DO body:b ENDWHILE {: RESULT = new Tantque(exp, b, "", expleft, expright); :};
 
-for_instr         ::= FOR IDENT FROM expr TO expr DO body ENDFOR {: :};
+for_instr         ::= FOR IDENT:id FROM expr:f TO expr:t DO body:b ENDFOR {: RESULT = new Pour(new Idf(id, "", idleft, idright), f, t, b, "", fleft, fright); :};

@@ -3,5 +3,18 @@
 .method public static main([Ljava/lang/String;)V
 .limit stack 20000
 .limit locals 1
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc "Hello world!"
+invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc 1234567
+invokevirtual java/io/PrintStream/println(I)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc "vrai"
+invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+getstatic java/lang/System/out Ljava/io/PrintStream;
+ldc "faux"
+invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+exit_label:
 return
 .end method
