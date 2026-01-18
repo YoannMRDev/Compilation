@@ -79,7 +79,7 @@ declar_var        ::= type:t l_ident:lstId SEMICOLON {:
                                                   TDS tabSym = TDS.getInstance();
                                                   ArrayList<Instruction> dec = new ArrayList();
                                                   for(Idf d : lstId) {
-                                                    tabSym.ajouter(new Entree(d.getNom()), new Symbole(t));
+                                                    tabSym.ajouter(new Entree(d.getNom()), new Symbole(t, false));
                                                   }
                                                   dec.add(new DeclarationVariable(lstId, "", lstIdleft, lstIdright));
                                                   RESULT = dec;
@@ -101,7 +101,7 @@ type              ::= TINTEGER {: RESULT = "entier"; :}
 
 declar_const      ::= CONSTANT type:t IDENT:name EQUAL expr:exp SEMICOLON {:  TDS tabSym = TDS.getInstance();
                                                                               Idf id = new Idf(name, "", nameleft, nameright);
-                                                                              tabSym.ajouter(new Entree(name), new Symbole(t));
+                                                                              tabSym.ajouter(new Entree(name), new Symbole(t, true));
                                                                               RESULT = new DeclarationConstant(t, id, exp, "", tleft, tright); :};
 
 op_bin            ::= expr:a PLUS expr:b        {: RESULT = new Addition(a, b, "", aleft, aright); :}

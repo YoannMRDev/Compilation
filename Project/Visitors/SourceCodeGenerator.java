@@ -94,7 +94,7 @@ public class SourceCodeGenerator implements ASTVisitor{
     public Object visit(DeclarationConstant node){
         Symbole sym = TDS.getInstance().identifier(new Entree(node.getIdentifier().getNom()));
 
-        code += sym + " ";
+        code += "constante " + sym + " ";
         node.getIdentifier().accept(this);
         code += " = ";
         node.getConstantExpression().accept(this);

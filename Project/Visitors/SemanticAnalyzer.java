@@ -107,7 +107,10 @@ public class SemanticAnalyzer implements ASTVisitor {
         if (sym == null) {
             throw new RuntimeException("Erreur : variable non déclarée : " + id);
         }
-        // A faire : vérifier si sym n'est pas une constante
+
+        if (sym.isConstant()) {
+            throw new RuntimeException("Erreur : impossible de modifier la constante " + id);
+        }
 
         String t1 = sym.getType();
         String t2 = getType(node.getSource());
@@ -127,9 +130,35 @@ public class SemanticAnalyzer implements ASTVisitor {
 
     public Object visit(Chaine node) { return null; }
 
-    public Object visit(Condition node) { return null; }
+    public Object visit(Condition node) {
+        node.getCondition().accept(this);
+        
+        String condType = getType(node.getCondition());
+        if (!condType.equals("booleen")) {
+            throw new RuntimeException("Erreur : la condition du si doit être booléenne, trouvé : " + condType);
+        }
+    
+        node.getThenInstruction().accept(this);
 
-    public Object visit(DeclarationConstant node) { return null; }
+        if (node.hasElse()) {
+            node.getElseInstruction().accept(this);
+        }
+        return null; 
+    }
+
+    public Object visit(DeclarationConstant node) {
+        Expression expr = node.getConstantExpression();
+        
+        expr.accept(this);
+    
+        String typeExpr = getType(expr);
+        String typeConst = node.getType();
+    
+        if (!typeConst.equals(typeExpr)) {
+            throw new RuntimeException("Erreur : problème de type dans la déclaration de la constante");
+        }
+        return null; 
+    }
 
     public Object visit(DeclarationProgramme node) { 
         node.getDeclaration().accept(this);
@@ -189,7 +218,20 @@ public class SemanticAnalyzer implements ASTVisitor {
         return null; 
     }
 
-    public Object visit(Lire node) { return null; }
+    public Object visit(Lire node) { 
+        Idf id = node.getDestination();
+
+        Symbole sym = TDS.getInstance().identifier(new Entree(id.getNom()));
+        if (sym == null) {
+            throw new RuntimeException("Erreur : variable non déclarée dans lire : " + id.getNom());
+        }
+    
+        if (sym.isConstant()) {
+            throw new RuntimeException("Erreur : impossible de lire dans la constante : " + id.getNom());
+        }
+
+        return null; 
+    }
 
     public Object visit(Moins node) {
         node.getOperand().accept(this);
@@ -202,6 +244,7 @@ public class SemanticAnalyzer implements ASTVisitor {
     public Object visit(Nombre node) { return null; }
 
     public Object visit(Non node) {
+        node.getOperand().accept(this);
         if (!getType(node).equals("booleen")) {
             throw new RuntimeException("Erreur : non ne peut être que sur un booleen.");
         }
@@ -218,14 +261,41 @@ public class SemanticAnalyzer implements ASTVisitor {
         return null;
     }
 
-   public Object visit(Pour node) { return null; }
+    public Object visit(Pour node) {
+        Idf id = node.getIteratorName();
+        id.accept(this);
+
+        Symbole sym = TDS.getInstance().identifier(new Entree(id.getNom()));
+        if (sym == null) {
+            throw new RuntimeException("Erreur : variable non déclarée dans le pour : " + id.getNom());
+        }
+
+        if (!sym.getType().equals("entier")) {
+            throw new RuntimeException("Erreur : la variable du pour doit être de type entier : " + id.getNom());
+        }
+
+        node.getFrom().accept(this);
+        if (!getType(node.getFrom()).equals("entier")) {
+            throw new RuntimeException("Erreur : borne initiale du pour non entière");
+        }
+
+        node.getTo().accept(this);
+        if (!getType(node.getTo()).equals("entier")) {
+            throw new RuntimeException("Erreur : borne finale du pour non entière");
+        }
+
+        node.getInit().accept(this);
+        node.getInstruction().accept(this);
+
+        return null; 
+    }
 
     public Object visit(Produit node) {
         checkArithmetic(node);
         return null; 
     }
 
-//    public Object visit(Relation node) { return null; }
+    public Object visit(Relation node) { return null; }
 
     public Object visit(Soustraction node) {
         checkArithmetic(node);
@@ -242,7 +312,17 @@ public class SemanticAnalyzer implements ASTVisitor {
         return null;
     }
 
-    public Object visit(Tantque node) { return null; }
+    public Object visit(Tantque node) { 
+        node.getCondition().accept(this);
+
+        String condType = getType(node.getCondition());
+        if (!condType.equals("booleen")) {
+            throw new RuntimeException("Erreur : la condition du tantque doit être booléenne, trouvé : " + condType);
+        }
+    
+        node.getInstruction().accept(this);
+        return null;
+    }
 
     public Object visit(Unaire node) { return null; }
 

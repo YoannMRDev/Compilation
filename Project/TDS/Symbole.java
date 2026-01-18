@@ -1,16 +1,17 @@
-    public class Symbole {
-        private String type;  // "entier" ou "booleen"
+public class Symbole {
+    private String type;  // "entier" ou "booleen"
+    private boolean constant;
 
-        public Symbole(String type) {
-            this.type = type;
-        }
-
-        public String getType() {
-            return type;
-        }
-
-        @Override
-        public String toString() {
-            return type;  // pour générer le code source
-        }
+    public Symbole(String type, boolean constant) {
+        this.type = type;
+        this.constant = constant;
     }
+
+    public String getType() {
+        return type;
+    }
+
+    public boolean isConstant() {
+        return constant;
+    }
+}

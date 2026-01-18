@@ -445,7 +445,7 @@ public class ByteCodeGenerator implements ASTVisitor{
         return null; 
     }
 
-//    public Object visit(Relation node) { return null; }
+    public Object visit(Relation node) { return null; }
 
     public Object visit(Soustraction node) { 
         node.getGauche().accept(this);
